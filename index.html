@@ -826,6 +826,24 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 .rirb{white-space:nowrap;display:inline-block}.coach .v{white-space:nowrap}
 
 .tech{margin:8px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,95,80,.10);color:#efe7e4;line-height:1.4}.tech b{color:#ff8a7a;margin-right:4px}
+
+/* v21 : vidéos anatomiques */
+.xv.isv{height:auto;aspect-ratio:358/404;background:#0e0f12;touch-action:pan-y}
+.xv.isv video,.xs-v.isv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.xv.isv .xhint{display:none}.xv.isv:after{height:70px;background:linear-gradient(180deg,transparent,rgba(12,13,16,.7))}
+.vslow{position:absolute;right:12px;bottom:12px;z-index:3;min-height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(16,17,20,.72);color:#f0f0f3;font-weight:700;font-size:12.5px}
+.vslow:before{content:'';position:absolute;inset:-5px}
+.vslow.on{background:#ff9f45;color:#17120c}
+.xs-v.isv{background:#0e0f12;height:auto;aspect-ratio:3/4;max-height:68vh;width:100%;touch-action:pan-y}
+.xs-v .vzoom{position:absolute;inset:0;background:#0e0f12 center/cover no-repeat;opacity:0;transform:scale(1.06);transition:opacity .35s,transform .6s cubic-bezier(.2,.7,.2,1);z-index:1;pointer-events:none}
+.xs-v.zoom .vzoom{opacity:1;transform:none}.xs-v.zoom .vslow{display:none}
+.vseg{position:absolute;left:14px;bottom:14px;z-index:4;display:flex;padding:3px;border-radius:20px;background:rgba(16,17,20,.78)}
+.vseg button{min-height:38px;padding:0 15px;border:0;border-radius:17px;background:none;color:#c9cad0;font-weight:700;font-size:13px}.vseg button.on{background:#3a3c43;color:#fff}
+.xs-v .vslow{right:14px;bottom:17px;z-index:4}
+.vp{display:grid;grid-template-columns:10px 1fr auto;gap:11px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.vp:first-child{border-top:0}
+.vp i{width:10px;height:10px;border-radius:5px;margin-top:5px}.vp b{font-size:15.5px;font-weight:600}.vp p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}
+.vp span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:9px;background:#2a2c31;color:#d0d1d6}.vp span.r2{background:rgba(255,74,46,.16);color:#ff9a86}
+@media (prefers-reduced-motion:reduce){.xs-v .vzoom{transition:none;transform:none}}
 </style></head>
 <body>
 <main>
@@ -903,7 +921,7 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 <div class="sec">Installer l'appli</div><div class="card" id="moiInst"></div>
 <div class="sec">Sauvegarde</div><div class="card"><div class="row"><button class="mini b" id="exBtn">Exporter un fichier</button><button class="mini" id="exCopy">Copier</button><label class="mini" style="cursor:pointer">Importer un fichier<input type="file" id="imFile" accept="application/json,.json" hidden></label></div><textarea class="fld" id="imTxt" rows="2" placeholder="Ou colle ici une sauvegarde copiée" style="margin-top:10px"></textarea><button class="mini" id="imBtn" style="margin-top:8px">Importer le texte collé</button><p class="xs dim" style="margin:8px 0 0">L'import ajoute ce qui manque et garde la version la plus récente. Il n'efface rien.</p></div>
 <div class="sec">Synchro</div><div class="card"><p id="sync" class="sync small"></p><p class="xs dim" style="margin:6px 0 0">Tes séances sont gardées dans ton compte Claude et sur ce téléphone. Pour l'avoir comme une appli : dans Safari, Partager puis « Sur l'écran d'accueil ».</p></div>
-<p class="xs dim c" style="margin:18px 0 0">Version 17 · corps 3D : BodyParts3D (CC BY-SA 2.1 JP), riggé pour l'appli · photos : free-exercise-db (domaine public)</p></section>
+<p class="xs dim c" style="margin:18px 0 0">Version 21 · anatomie : Z-Anatomy et BodyParts3D (CC BY-SA), corps MakeHuman (CC0), animés et rendus pour l'appli · photos : free-exercise-db (domaine public)</p></section>
 </main>
 
 <div id="rest" class="rest" role="timer" aria-live="polite"><div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#3a3a3f" stroke-width="5"/><circle id="rRing" cx="29" cy="29" r="25" fill="none" stroke="#0a84ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.08" transform="rotate(-90 29 29)"/></svg><b class="num" id="rLeft">0:00</b></div><div style="flex:1;min-width:0"><div style="font-weight:600">Repos</div><div class="xs mute" id="rWhy"></div></div><button class="chip" id="rPlus">+30 s</button><button class="chip b" id="rSkip">Passer</button></div>
@@ -1340,7 +1358,7 @@ function exCard(e,idx,tot,ph){const X=EX[e.id]||{n:e.id,m:''};const arr=cur.sets
 const fi=arr.findIndex(x=>!x.done);const done=arr.length&&fi<0;const tg=arr.map((x,i)=>target(e,arr,i,base,ph));const nxt=fi>=0?tg[fi]:null;
 const cg=fi>=0?nxt:tg[arr.length-1]||{kg:base.kg,reps:base.reps};const note=fi>0?tg[fi].why:'';
 const rs=restFor(e,{reps:e.r[1],rir:'1'},ph).s;
-return `<article class="card exc${done?' fin':''}" id="ex-${e.id}"><div class="xv" data-xid="${e.id}" style="background-image:url(img/x/${e.id}.jpg)"><span class="ix num">${idx+1} / ${tot}</span><div class="xlab">Muscles travaillés</div><button class="xfull" data-xfull="${e.id}" aria-label="Fiche plein écran">Fiche</button><div class="xhint">Touche un muscle</div></div>${X.s?`<p class="feel"><i></i><b>À sentir</b> ${esc(X.s)}</p>`:''}
+return `<article class="card exc${done?' fin':''}" id="ex-${e.id}"><div class="xv" data-xid="${e.id}" style="background-image:url(${xvPoster(e.id)})"><span class="ix num">${idx+1} / ${tot}</span><div class="xlab">Muscles travaillés</div><button class="xfull" data-xfull="${e.id}" aria-label="Fiche plein écran">Fiche</button><div class="xhint">Touche un muscle</div></div>${X.s?`<p class="feel"><i></i><b>À sentir</b> ${esc(X.s)}</p>`:''}
 <div class="in"><div class="row-b" style="align-items:flex-start"><div style="min-width:0"><h2 class="h2">${esc(X.n)}${done?' <span class="okc">'+IC.chk+'</span>':''}</h2><div class="small mute">${esc(X.m)}${e.id!==e.slot?' · remplace '+esc(EXN(e.slot)):''}</div></div>${isNew(cur.day)?`<button class="chip" data-sw="${e.slot}">${IC.swap} Remplacer</button>`:''}</div>
 <div class="meta"><span class="chip num">${arr.length} séries × ${e.r[0]}–${e.r[1]} reps</span><span class="chip num">Repos ${mmss(rs)}</span></div>${prev&&prev.sets&&prev.sets.length?`<p class="last">La dernière fois${dbMode(e.id)==='2'?' (par haltère)':''} : <b class="num">${prev.sets.filter(filled).map(y=>(y.kg===''?'PdC':fmt(kgOf(y)))+'×'+y.reps+(y.rir!==''&&y.rir!=null?' <span class="rirl">RIR '+esc(y.rir)+'</span>':'')).join(' · ')||'—'}</b></p>`:''}
 ${done?'':`<div class="coach"><div><div class="xs mute">${fi>0?'Série '+(fi+1):'Charge du jour'}</div><div class="v num"><span class="org">${base.t==='w'?(cg.kg===''||cg.kg==null?'Poids du corps':'+'+fmt(cg.kg)+' kg'):fmt(cg.kg)+' kg'}</span> × ${cg.reps}${cg.rir!=null&&cg.rir!==''?' <span class="rirb">RIR '+esc(cg.rir)+'</span>':''}</div></div><div class="xs mute r">${base.t==='d'?(dbMode(e.id)==='2'?'par haltère':dbMode(e.id)==='1b'?'1 haltère':'1 haltère'):base.t!=='w'?esc(UNIT[base.t]):''}${base.t==='b'&&cg.kg?'<br>'+esc(plates(+cg.kg)):''}${fi>0&&note?'<br><span class="blue">ajustée</span>':''}</div></div>
@@ -2141,7 +2159,7 @@ function skipDay(d,day){S.settings.skipSeq=(S.settings.skipSeq||[]).filter(x=>x.
 function exIdx(){const EL=$('#exList');if(!EL||!EL.children.length)return 0;let b=0,bd=1e9;[...EL.children].forEach((c,i)=>{const d=Math.abs(c.offsetLeft-EL.offsetLeft-16-EL.scrollLeft);if(d<bd){bd=d;b=i}});return b}
 function exGo(i){const EL=$('#exList'),c=EL&&EL.children[i];if(!c)return;EL.scrollTo({left:c.offsetLeft-EL.offsetLeft-16,behavior:'smooth'});const top=$('#exNav').getBoundingClientRect().top;if(top<0||top>innerHeight*.6)$('#exNav').scrollIntoView({block:'start',behavior:'smooth'})}
 function exGoId(id){const EL=$('#exList');const i=[...EL.children].findIndex(c=>c.id==='ex-'+id);if(i>=0)exGo(i)}
-function exNavRender(sl){const N=$('#exNav');if(!N)return;N.innerHTML=sl.map((e,i)=>{const a=cur.sets[e.id]||[];const f=a.length&&a.every(x=>x.done);const n=(EX[e.id]||{n:e.id}).n.replace(/ (barre|haltères?|à la poulie|poulie|machine)( .*)?$/i,'');return `<button data-exgo="${i}" class="${f?'fin':''}" role="tab" aria-label="${esc(n)}" style="background-image:url(img/x/${e.id}.jpg)"><b>${f?'✓':i+1}</b>${esc(n)}</button>`}).join('');exNavOn()}
+function exNavRender(sl){const N=$('#exNav');if(!N)return;N.innerHTML=sl.map((e,i)=>{const a=cur.sets[e.id]||[];const f=a.length&&a.every(x=>x.done);const n=(EX[e.id]||{n:e.id}).n.replace(/ (barre|haltères?|à la poulie|poulie|machine)( .*)?$/i,'');return `<button data-exgo="${i}" class="${f?'fin':''}" role="tab" aria-label="${esc(n)}" style="background-image:url(${xThumb(e.id)})"><b>${f?'✓':i+1}</b>${esc(n)}</button>`}).join('');exNavOn()}
 function exNavOn(){const N=$('#exNav');if(!N)return;const i=exIdx();[...N.children].forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});const b=N.children[i];if(b){const l=b.offsetLeft-N.clientWidth/2+b.offsetWidth/2;N.scrollTo({left:l,behavior:'smooth'})}}
 let exST=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='exList'){clearTimeout(exST);exST=setTimeout(exNavOn,90)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-exgo]');if(b){exGo(+b.dataset.exgo);return}
@@ -2223,6 +2241,50 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeXray()});
 {const _on=exNavOn;exNavOn=function(){_on();xvRefresh()}}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-demo]');if(d){const el=document.getElementById('demo-'+d.dataset.demo);if(el)el.hidden=!el.hidden}});
 
+const VID={"dc":{"h":"057e25f","p":[["Pectoral, faisceau milieu",1],["Pectoral, faisceau haut",0],["Deltoïde avant",0],["Triceps",0]]},"dih":{"h":"35d80c3","p":[["Pectoral, faisceau haut",1],["Pectoral, faisceau milieu",0],["Deltoïde avant",0],["Triceps",0]]},"dib":{"h":"b90c4fc","p":[["Pectoral, faisceau haut",1],["Pectoral, faisceau milieu",0],["Deltoïde avant",0],["Triceps",0]]},"dmh":{"h":"85d255b","p":[["Deltoïde avant",1],["Deltoïde latéral",1],["Triceps",0],["Trapèze haut",0],["Pectoral, faisceau haut",0]]},"pdk":{"h":"5d99deb","p":[["Pectoral, faisceau milieu",1],["Pectoral, faisceau haut",0],["Deltoïde avant",0]]},"el":{"h":"7aa76d2","p":[["Deltoïde latéral",1],["Deltoïde avant",0],["Trapèze haut",0]]},"et":{"h":"d6d480b","p":[["Triceps",1]]},"tp":{"h":"dd4b08b","p":[["Triceps",1]]},"tv":{"h":"30e9320","p":[["Grand dorsal",1],["Trapèze moyen",0],["Trapèze bas",0],["Biceps",0],["Deltoïde arrière",0]]},"rtb":{"h":"43c0d21","p":[["Grand dorsal",1],["Trapèze moyen",1],["Trapèze bas",0],["Deltoïde arrière",0],["Biceps",0]]},"thp":{"h":"7e021c1","p":[["Grand dorsal",1],["Trapèze moyen",1],["Deltoïde arrière",0],["Biceps",0]]},"fp":{"h":"1cb59c5","p":[["Deltoïde arrière",1],["Trapèze moyen",1],["Infra-épineux",0],["Trapèze bas",0],["Deltoïde latéral",0]]},"cez":{"h":"8779228","p":[["Biceps",1],["Brachial",0]]},"ci":{"h":"e456dcc","p":[["Biceps",1],["Brachial",0]]},"cm":{"h":"5331153","p":[["Brachial",1],["Biceps",0]]},"oh":{"h":"2a01e88","p":[["Deltoïde arrière",1],["Trapèze moyen",0],["Infra-épineux",0],["Trapèze bas",0]]},"elp":{"h":"99b75cb","p":[["Deltoïde latéral",1],["Deltoïde avant",0],["Trapèze haut",0]]},"ec":{"h":"cd4c8e9","p":[["Pectoral, faisceau haut",1],["Pectoral, faisceau milieu",0],["Deltoïde avant",0]]},"bfh":{"h":"0abf568","p":[["Triceps",1]]}};
+/* ---------- v21 : vidéos anatomiques réalistes (rendu physique hors ligne) ---------- */
+const VCACHE='masse-vid';let VU={},VLIVE=null;
+const vHas=id=>!!VID[id];const vSrc=(id,s)=>`vid/${id}${s}?h=${VID[id].h}`;
+/* le fichier est lu en entier puis joué depuis la mémoire : marche hors ligne, sans requêtes partielles sur iPhone */
+function vLoad(id){if(VU[id])return VU[id];const u=vSrc(id,'.mp4');const p=(async()=>{let r=null,c=null;try{c=await caches.open(VCACHE);r=await c.match(u)}catch(e){}
+ if(!r){r=await fetch(u);if(!r.ok)throw new Error('vidéo '+r.status);try{c&&await c.put(u,r.clone())}catch(e){}}
+ return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'video/mp4'}))})();VU[id]=p;p.catch(()=>{delete VU[id]});return p}
+const vCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function vMake(id){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.poster=vSrc(id,'.jpg');v.className='vv';v.setAttribute('aria-label','Démonstration : '+((EX[id]||{}).n||id));return v}
+function vPlay(v,id){return vLoad(id).then(u=>{if(!v.isConnected)return;if(v.src!==u)v.src=u;if(!vCalm()){const p=v.play();p&&p.catch(()=>{})}})}
+function vStop(){if(VLIVE){VLIVE.pause();VLIVE=null}}
+{const _at=xvAttach;xvAttach=function(card){if(!card)return;const box=card.querySelector('.xv');if(!box)return;const id=box.dataset.xid;
+ if(!vHas(id)){vStop();return _at(card)}
+ let v=box.querySelector('video');if(VLIVE&&VLIVE!==v)vStop();
+ if(!v){box.classList.add('isv');v=vMake(id);box.prepend(v);const lb=box.querySelector('.xlab');if(lb){const p=VID[id].p.filter(x=>x[1]);lb.innerHTML=`<i style="background:#ff4a2e"></i>${p.map(x=>esc(x[0])).slice(0,2).join(' · ')}`}
+  const s=document.createElement('button');s.className='vslow';s.dataset.vslow='1';s.setAttribute('aria-pressed','false');s.textContent='Ralenti';box.appendChild(s)}
+ VLIVE=v;XV.card=card;XV.id=id;box.classList.toggle('ld',!v.src);vPlay(v,id).then(()=>box.classList.remove('ld')).catch(()=>box.classList.remove('ld'));
+ const n=card.nextElementSibling&&card.nextElementSibling.querySelector('.xv');if(n&&vHas(n.dataset.xid))setTimeout(()=>vLoad(n.dataset.xid).catch(()=>{}),900)}}
+{const _po=xvPoster;xvPoster=function(id){return vHas(id)?vSrc(id,'.jpg'):_po(id)}}
+const xThumb=id=>vHas(id)?`vid/t/${id}.jpg?h=${VID[id].h}`:`img/x/${id}.jpg`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vslow]');if(b){e.stopPropagation();const v=b.parentNode.querySelector('video');if(!v)return;const on=v.playbackRate===1;v.playbackRate=on?.4:1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);return}
+ const v=e.target.closest('.xv.isv video,.xs-v video');if(v){v.paused?v.play().catch(()=>{}):v.pause()}
+ const z=e.target.closest('[data-vz]');if(z){const w=z.closest('.xs-v');w.classList.toggle('zoom',z.dataset.vz==='1');w.querySelectorAll('[data-vz]').forEach(q=>{q.classList.toggle('on',q===z);q.setAttribute('aria-selected',q===z)})}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){VLIVE&&VLIVE.pause()}else if(VLIVE&&VLIVE.isConnected&&!vCalm())VLIVE.play().catch(()=>{})});
+document.addEventListener('click',e=>{if(e.target.closest('nav.tabbar [data-t]'))setTimeout(()=>{if(TAB!=='seance')vStop();else xvRefresh()},60)});
+/* fiche : mouvement + gros plan sur les fibres */
+{const _ox=openXray;openXray=function(id){if(!vHas(id))return _ox(id);const X=EX[id]||{n:id};let el=$('#xs');if(!el){el=document.createElement('div');el.id='xs';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+ vStop();const wk=weekMus(),M=MUS[id]||{};const vol=Object.keys(M).sort((a,b)=>M[b]-M[a]).slice(0,4).map(m=>{const v=wk[m]||0;return `<div class="vrow"><span>${esc(labName(id,m))}</span><div class="vb"><i style="width:${Math.min(100,v/16*100)}%"></i></div><b class="num">${fmt(v,1)}</b></div>`}).join('');
+ el.innerHTML=`<div class="xs-v isv" id="xsV"><div class="vzoom" style="background-image:url(${vSrc(id,'_zoom.jpg')})"></div><button class="xs-x" data-xsclose aria-label="Fermer">✕</button><button class="vslow" data-vslow="1" aria-pressed="false">Ralenti</button><div class="vseg" role="tablist"><button class="on" data-vz="0" role="tab" aria-selected="true">Mouvement</button><button data-vz="1" role="tab" aria-selected="false">Fibres</button></div></div>
+ <div class="xs-b"><div class="eb">${esc(X.m||'')}</div><h2 class="xs-t">${esc(X.n)}</h2><div class="eb" style="margin:18px 0 6px">Ce qui travaille</div><div class="xs-parts vparts">${VID[id].p.map(p=>`<div class="vp"><i style="background:${p[1]?'#ff4a2e':'#ff9a5c'}"></i><div><b>${esc(p[0])}</b><p>${esc(musFn(p[0]))}</p></div><span class="r${p[1]?2:1}">${p[1]?'Principal':'Aide'}</span></div>`).join('')}</div>
+ ${X.f?`<div class="eb" style="margin:20px 0 8px">Comment le faire</div><ol class="xs-steps">${X.f.split(/(?<=[.!?])\s+/).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}${X.s?`<div class="eb" style="margin:18px 0 8px">Ce que tu dois sentir</div><p class="xs-p">${esc(X.s)}</p>`:''}${X.e?`<div class="eb" style="margin:18px 0 8px">Les erreurs</div><p class="xs-p">${esc(X.e)}</p>`:''}
+ ${vol?`<div class="eb" style="margin:20px 0 8px">Séries cette semaine · cible 10 à 16</div><div class="xs-vol">${vol}</div>`:''}
+ <details class="xs-demo"><summary>Voir la démo en photo</summary><div class="im mp">${musPhoto(id)}</div></details>
+ <p class="xs-c">Anatomie : Z-Anatomy et BodyParts3D (CC BY-SA). Corps : MakeHuman (CC0). Modifiés, animés et rendus pour cette appli. Images sous CC BY-SA 4.0.</p></div>`;
+ const v=vMake(id);$('#xsV').prepend(v);el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));document.documentElement.classList.add('xs-open');VLIVE=v;vPlay(v,id).catch(()=>{})}}
+{const _cx=closeXray;closeXray=function(){vStop();_cx()}}
+/* mise en réserve des vidéos du programme pour la salle sans réseau */
+function vKeep(){if(!('caches' in window)||!navigator.onLine)return;const L=[...new Set(CYC.filter(d=>DAYS[d]).flatMap(d=>DAYS[d].ex.map(e=>e.id)))].filter(vHas);
+ (async()=>{const c=await caches.open(VCACHE);const ok=new Set();for(const id of Object.keys(VID))['.mp4','.jpg','_zoom.jpg'].forEach(s=>ok.add(new URL(vSrc(id,s),location.href).href));
+  for(const k of await c.keys())if(!ok.has(k.url))await c.delete(k);
+  for(const id of L)for(const s of['.jpg','.mp4','_zoom.jpg']){const u=vSrc(id,s);if(!await c.match(u)){try{const r=await fetch(u);if(r.ok)await c.put(u,r)}catch(e){return}}}})().catch(()=>{})}
+setTimeout(vKeep,6000);
+
 /* ---------- v17 : écran Aujourd'hui centré salle ---------- */
 const FAMN={chest:'Pecs',sh_f:'Épaules avant',sh_s:'Épaules côté',sh_r:'Épaules arrière',triceps:'Triceps',biceps:'Biceps',forearms:'Avant-bras',lats:'Dos (largeur)','middle back':'Dos (épaisseur)','lower back':'Lombaires',traps:'Trapèzes',quadriceps:'Quadriceps',hamstrings:'Ischios',glutes:'Fessiers',calves:'Mollets',abdominals:'Abdos',obliques:'Obliques',adductors:'Adducteurs'};
 function dayMuscles(day){const D=(DEF[day]||{ex:[]}).ex||[];const sc={};D.forEach(e=>{const M=MUS[e.id]||{};Object.keys(M).forEach(k=>sc[k]=(sc[k]||0)+(M[k]===2?2:1))});return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(k=>({k,n:FAMN[k]||k,main:sc[k]>=2}))}
@@ -2236,7 +2298,7 @@ function heroHTML(){const G=gymState();const n=nextSession();if(!n)return `<div 
  const isT=n.date===today;const slot=isT&&G&&G.t0?new Date(G.t0):null;const hh=slot?slot.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):(gymSlot(n.date,dur)!=null?(()=>{const s=gymSlot(n.date,dur);return String(Math.floor(s)).padStart(2,'0')+':'+String(Math.round(s%1*60)).padStart(2,'0')})():'');
  const when=isT?(G&&G.mode==='live'?'En cours':G&&G.mode==='pre'?'Dans '+Math.max(0,Math.round((G.t0-Date.now())/60000))+' min':"Aujourd'hui"+(hh?' · '+hh:'')):(n.date===addD(today,1)?'Demain':fdn(n.date))+(hh?' · '+hh:'');
  const hot=isT&&G&&(G.mode==='pre'||G.mode==='live');const prog=G&&G.mode==='live'?`<div class="hprog"><i style="width:${G.ts?Math.round(G.fs/G.ts*100):0}%"></i></div><div class="sub">${G.fs} séries sur ${G.ts||ex.reduce((t,e)=>t+(e.s||0),0)}</div>`:'';
- return `<div class="card hero2${hot?' hot':''}"><div class="hbg" style="background-image:url(img/x/${first}.jpg)"></div><div class="tx"><div class="eb a">${hot?'<i class="dot"></i>':''}${esc(when)}</div><h2>${esc(dl(n.day))}</h2><p class="sub">${esc(D.t||fam.slice(0,2).map(f=>f.n).join(' et '))}<br>${ex.length} exercices · ≈ ${dur} min</p>
+ return `<div class="card hero2${hot?' hot':''}"><div class="hbg" style="background-image:url(${xvPoster(first)})"></div><div class="tx"><div class="eb a">${hot?'<i class="dot"></i>':''}${esc(when)}</div><h2>${esc(dl(n.day))}</h2><p class="sub">${esc(D.t||fam.slice(0,2).map(f=>f.n).join(' et '))}<br>${ex.length} exercices · ≈ ${dur} min</p>
  <div class="ch">${fam.map(f=>`<span class="chip${f.main?' a':''}">${esc(f.n)}</span>`).join('')}</div>${prog}</div>
  <button class="go" data-gosess="${n.date}">${G&&G.mode==='live'?'Reprendre la séance':isT?'Commencer la séance':'Voir la séance'}</button>
  ${isT&&!(G&&(G.mode==='pre'||G.mode==='live'))?`<div class="hrow"><button data-gymgo="30">Salle dans 30 min</button><button data-nogym="${today}">Décaler à demain</button></div>`:''}</div>`}
