@@ -824,6 +824,8 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 .rirl{font-weight:600;color:var(--mute);font-size:.88em}
 .dbn{margin:8px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,159,69,.08);color:#e9e6e1;line-height:1.4}.dbn b{color:#ffbf85;margin-right:4px}
 .rirb{white-space:nowrap;display:inline-block}.coach .v{white-space:nowrap}
+
+.tech{margin:8px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,95,80,.10);color:#efe7e4;line-height:1.4}.tech b{color:#ff8a7a;margin-right:4px}
 </style></head>
 <body>
 <main>
@@ -857,7 +859,7 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 
 <section id="plan" hidden>
 <button class="back" data-tab="seance">‹ Séance</button>
-<header class="top"><h1 class="lt">Programme</h1><p class="sub">Sur mesure · haut du corps jusqu'au 3 janvier, puis haut / bas · 55 à 65 min</p></header>
+<header class="top"><h1 class="lt">Programme</h1><p class="sub">Masse dure · Push, Pull, Épaules-bras, repos en boucle · jambes en plus dès le 4 janvier · 60 à 75 min</p></header>
 <div class="card" id="plLvl" style="margin-top:16px"></div>
 <div class="card" id="plPh"></div>
 <div class="sec">Tes séances</div><div id="plDays"></div>
@@ -942,11 +944,12 @@ LG2:{l:'Legs 2',t:'Ischios + fessiers · lourd',ex:[
 const OLDLEG={A:{l:'Ancien A',t:'Haut force',ex:['dc','rb','dmh','tv','cez','tp']},B:{l:'Ancien B',t:'Bas force',ex:['sq','sdt','pc','lca','md','cp']},C:{l:'Ancien C',t:'Haut volume',ex:['dih','thp','ec','el','fp','ci','et']},D:{l:'Ancien D',t:'Bas volume',ex:['hs','ht','fb','le','lcl','ma']}};
 Object.values(OLDLEG).forEach(d=>d.ex=d.ex.map(id=>({id,s:3,r:[8,12],rir:'1',rest:120})));
 
-/* ---------- programme v4 : sur mesure (profil ectomorphe, reprise) ----------
-   Décembre : haut du corps seulement (pas de jambes avant janvier), 2 séances Haut A / Haut B en alternance, 1 jour sur 2.
-   À partir du lundi 4 janvier 2027 : Haut / Bas sur 4 jours fixes (lundi, mardi, jeudi, vendredi), chaque muscle 2 fois par semaine.
-   Priorités morphologiques : largeur d'épaules (deltoïde latéral 2 fois par semaine), haut des pecs, largeur du dos,
-   arrière d'épaule et haut du dos pour redresser les épaules, bras. Reps et RIR : polyarticulaires 6-10 à 1-2 RIR, isolation 10-20 à 0-1 RIR. */
+/* ---------- programme v5 « masse dure » ----------
+   Cycle qui tourne tout seul, sans jours fixes. Décembre : Push, Pull, Épaules-bras, repos (haut du corps seulement).
+   À partir du lundi 4 janvier 2027 : Push, Pull, Jambes, repos, Haut, Bas, repos (5 séances sur 7 jours).
+   Chaque muscle travaillé 2 fois par semaine ou plus, polyarticulaires lourds 5-10 reps, isolation 10-20 reps à l'échec,
+   techniques d'intensité sur la dernière série (dégressive, rest-pause, superset). Une séance non terminée ne compte pas :
+   elle revient le lendemain. */
 const OLDPPL={
 PUA:{l:'Push A',t:'Pecs + triceps · lourd',ty:'push',ex:[
 {id:'dc',k:'H',s:4,r:[5,8],rest:180},{id:'dih',k:'C',s:3,r:[8,10],rest:135},{id:'dip',k:'C',s:3,r:[6,10],rest:135},
@@ -966,25 +969,41 @@ PLB:{l:'Pull B',t:'Dos largeur + biceps',ty:'pull',ex:[
 LGB:{l:'Legs B',t:'Ischios + fessiers · lourd',ty:'legs',ex:[
 {id:'sdc',k:'H',s:3,r:[4,6],rest:210,nf:1},{id:'ht',k:'C',s:3,r:[8,12],rest:120},{id:'fb',k:'C',s:3,r:[8,12],rest:90,u:1},
 {id:'lcs',k:'I',s:3,r:[10,12],rest:60,u:1},{id:'mu',k:'I',s:4,r:[10,15],rest:45,u:1},{id:'ab',k:'I',s:3,r:[8,12],rest:60}]}};
+const OLDV4={
+HA:{l:'Haut A',t:'Haut des pecs, épaules, triceps',ty:'push',ex:[{id:'dih',k:'H',s:3,r:[6,10],rest:150},{id:'dmh',k:'C',s:3,r:[6,10],rest:150},{id:'rh',k:'C',s:3,r:[8,12],rest:105,u:1},{id:'ec',k:'I',s:3,r:[10,15],rest:75},{id:'el',k:'I',s:4,r:[12,20],rest:60},{id:'et',k:'I',s:3,r:[10,15],rest:75}]},
+HB:{l:'Haut B',t:'Dos largeur, épaules, biceps',ty:'pull',ex:[{id:'tv',k:'C',s:4,r:[8,12],rest:135},{id:'dc',k:'H',s:3,r:[6,10],rest:150},{id:'thp',k:'C',s:3,r:[8,12],rest:120},{id:'elp',k:'I',s:3,r:[12,20],rest:60,u:1},{id:'fp',k:'I',s:3,r:[12,15],rest:60},{id:'ci',k:'I',s:3,r:[8,12],rest:90},{id:'cm',k:'I',s:2,r:[10,12],rest:75}]},
+BA:{l:'Bas A',t:'Quadriceps, ischios, mollets',ty:'legs',ex:[{id:'sq',k:'H',s:3,r:[6,10],rest:180,nf:1},{id:'sdt',k:'H',s:3,r:[8,10],rest:150,nf:1},{id:'lca',k:'I',s:3,r:[10,15],rest:90},{id:'le',k:'I',s:2,r:[10,15],rest:90},{id:'md',k:'I',s:3,r:[10,15],rest:60},{id:'el',k:'I',s:2,r:[12,20],rest:60},{id:'cp',k:'I',s:2,r:[10,15],rest:60}]},
+BB:{l:'Bas B',t:'Presse, fentes, ischios, mollets',ty:'legs',ex:[{id:'pc',k:'C',s:3,r:[8,12],rest:150},{id:'fb',k:'C',s:2,r:[8,12],rest:120,u:1},{id:'lca',k:'I',s:3,r:[10,15],rest:90},{id:'le',k:'I',s:2,r:[12,15],rest:90},{id:'ma',k:'I',s:3,r:[12,20],rest:60},{id:'elp',k:'I',s:2,r:[12,20],rest:60,u:1},{id:'rj',k:'I',s:2,r:[8,15],rest:60}]}};
+/* x : technique sur la dernière série. drop = dégressive, rp = rest-pause, ss = superset avec l'exercice suivant */
 const DAYS={
-HA:{l:'Haut A',t:'Haut des pecs, épaules, triceps',ty:'push',ex:[
-{id:'dih',k:'H',s:3,r:[6,10],rest:150},{id:'dmh',k:'C',s:3,r:[6,10],rest:150},{id:'rh',k:'C',s:3,r:[8,12],rest:105,u:1},
-{id:'ec',k:'I',s:3,r:[10,15],rest:75},{id:'el',k:'I',s:4,r:[12,20],rest:60},{id:'et',k:'I',s:3,r:[10,15],rest:75}]},
-HB:{l:'Haut B',t:'Dos largeur, épaules, biceps',ty:'pull',ex:[
-{id:'tv',k:'C',s:4,r:[8,12],rest:135},{id:'dc',k:'H',s:3,r:[6,10],rest:150},{id:'thp',k:'C',s:3,r:[8,12],rest:120},
-{id:'elp',k:'I',s:3,r:[12,20],rest:60,u:1},{id:'fp',k:'I',s:3,r:[12,15],rest:60},{id:'ci',k:'I',s:3,r:[8,12],rest:90},{id:'cm',k:'I',s:2,r:[10,12],rest:75}]},
-BA:{l:'Bas A',t:'Quadriceps, ischios, mollets',ty:'legs',ex:[
-{id:'sq',k:'H',s:3,r:[6,10],rest:180,nf:1},{id:'sdt',k:'H',s:3,r:[8,10],rest:150,nf:1},{id:'lca',k:'I',s:3,r:[10,15],rest:90},
-{id:'le',k:'I',s:2,r:[10,15],rest:90},{id:'md',k:'I',s:3,r:[10,15],rest:60},{id:'el',k:'I',s:2,r:[12,20],rest:60},{id:'cp',k:'I',s:2,r:[10,15],rest:60}]},
-BB:{l:'Bas B',t:'Presse, fentes, ischios, mollets',ty:'legs',ex:[
-{id:'pc',k:'C',s:3,r:[8,12],rest:150},{id:'fb',k:'C',s:2,r:[8,12],rest:120,u:1},{id:'lca',k:'I',s:3,r:[10,15],rest:90},
-{id:'le',k:'I',s:2,r:[12,15],rest:90},{id:'ma',k:'I',s:3,r:[12,20],rest:60},{id:'elp',k:'I',s:2,r:[12,20],rest:60,u:1},{id:'rj',k:'I',s:2,r:[8,15],rest:60}]}};
+PU:{l:'Push',t:'Pecs, épaules, triceps · lourd',ty:'push',ex:[
+{id:'dc',k:'H',s:4,r:[5,8],rest:180},{id:'dih',k:'C',s:3,r:[8,10],rest:150},{id:'dmh',k:'C',s:3,r:[6,10],rest:150},
+{id:'pdk',k:'I',s:3,r:[10,15],rest:75,x:'drop'},{id:'el',k:'I',s:4,r:[12,20],rest:60,x:'drop'},{id:'et',k:'I',s:3,r:[10,15],rest:60,x:'ss'},{id:'tp',k:'I',s:3,r:[12,15],rest:75,x:'rp'}]},
+PL:{l:'Pull',t:'Dos largeur et épaisseur, arrière d\'épaule, biceps',ty:'pull',ex:[
+{id:'tv',k:'C',s:4,r:[6,10],rest:150},{id:'rtb',k:'H',s:4,r:[6,10],rest:150},{id:'thp',k:'C',s:3,r:[8,12],rest:120},
+{id:'fp',k:'I',s:3,r:[12,15],rest:60,x:'rp'},{id:'cez',k:'C',s:3,r:[8,12],rest:90},{id:'ci',k:'I',s:3,r:[8,12],rest:75,x:'drop'}]},
+BE:{l:'Épaules · bras',t:'Haut des pecs, deltoïdes, bras · spécialisation',ty:'push',ex:[
+{id:'dib',k:'C',s:4,r:[6,10],rest:150},{id:'elp',k:'I',s:4,r:[12,20],rest:60,u:1,x:'drop'},{id:'ec',k:'I',s:3,r:[12,15],rest:60},
+{id:'oh',k:'I',s:3,r:[15,20],rest:60,x:'rp'},{id:'cm',k:'I',s:3,r:[10,12],rest:45,x:'ss'},{id:'bfh',k:'I',s:3,r:[10,12],rest:75,x:'drop'}]},
+JA:{l:'Jambes',t:'Quadriceps, ischios, mollets · lourd',ty:'legs',ex:[
+{id:'sq',k:'H',s:4,r:[5,8],rest:210,nf:1},{id:'sdt',k:'H',s:3,r:[8,10],rest:180,nf:1},{id:'pc',k:'C',s:3,r:[10,12],rest:150},
+{id:'le',k:'I',s:3,r:[12,15],rest:75,x:'drop'},{id:'lca',k:'I',s:3,r:[10,12],rest:75},{id:'md',k:'I',s:4,r:[10,15],rest:60,x:'rp'}]},
+HT:{l:'Haut',t:'Pecs, dos, épaules, bras · volume',ty:'push',ex:[
+{id:'dib',k:'C',s:3,r:[8,10],rest:150},{id:'tv',k:'C',s:3,r:[10,12],rest:120},{id:'dih',k:'C',s:3,r:[10,12],rest:120},{id:'rh',k:'C',s:3,r:[10,12],rest:90,u:1},
+{id:'el',k:'I',s:4,r:[15,20],rest:60,x:'drop'},{id:'ci',k:'I',s:3,r:[10,12],rest:45,x:'ss'},{id:'tp',k:'I',s:3,r:[12,15],rest:75,x:'drop'}]},
+BS:{l:'Bas',t:'Fessiers, ischios, quadriceps, abdos',ty:'legs',ex:[
+{id:'fb',k:'C',s:3,r:[8,12],rest:120,u:1},{id:'ht',k:'C',s:3,r:[8,12],rest:150},{id:'lca',k:'I',s:3,r:[10,15],rest:75,x:'drop'},
+{id:'le',k:'I',s:3,r:[12,15],rest:75},{id:'ma',k:'I',s:4,r:[12,20],rest:60,x:'rp'},{id:'rj',k:'I',s:3,r:[8,15],rest:60}]}};
 const LEGS_FROM='2027-01-04';
-const ORDER=(()=>{const d=new Date();const t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return t<LEGS_FROM?['HA','HB']:['HA','BA','HB','BB']})();
+const RULE_FROM='2026-12-22';
+const CYC_DEC=['PU','PL','BE','R'],CYC_JAN=['PU','PL','JA','R','HT','BS','R'];
+const CYC=(()=>{const d=new Date();const t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return t<LEGS_FROM?CYC_DEC:CYC_JAN})();
+const ORDER=CYC.filter(x=>x!=='R');
+const TECH={drop:['Dégressive','Dernière série : à l\'échec, baisse la charge de 30 % et repars direct à l\'échec, sans repos.'],rp:['Rest-pause','Dernière série : à l\'échec, 15 secondes de pause, puis encore à l\'échec. Deux fois.'],ss:['Superset','Enchaîne avec l\'exercice suivant sans repos. Le repos vient après les deux.']};
 const LEGMAP={};
 const LV={1:{n:3,f:1.55,alt:1,days:[],t:'1 jour sur 2 : séance, repos, séance. Assez de récup pour des grosses séances.'},
 2:{n:4,f:1.55,days:[1,1,0,1,1,0,0],t:'4 séances : lundi, mardi, jeudi, vendredi. Haut et bas en alternance.'},
-3:{n:5,f:1.64,days:[1,1,1,0,1,1,0],t:'5 séances : lundi, mardi, mercredi, vendredi, samedi.'},
+3:{n:5,f:1.64,days:[1,1,1,0,1,1,0],t:'Cycle qui tourne tout seul : 3 séances, 1 repos en décembre, puis Push, Pull, Jambes, repos, Haut, Bas, repos. Une séance ratée ou non terminée passe au lendemain.'},
 4:{n:6,f:1.725,days:[1,1,1,1,1,1,0],t:'6 séances par semaine, repos le dimanche.'}};
 /* charges de référence (type, kg) pour un débutant */
 const EXB={};'dc:b:30,dch:d:12,smc:b:30,cpm:m:30,ccp:c:10,pmp:w:0,dih:d:12,dib:b:25,smi:b:25,cpi:m:25,dip:w:0,dipm:m:30,ddh:d:14,dcm:m:30,ehi:d:6,ehp:d:6,pdk:m:25,ec:c:5,cco:c:7.5,icf:c:5,et:c:10,eth:d:10,eez:z:15,eou:d:5,mte:m:20,bfz:z:15,bfh:d:6,clt:c:10,csg:b:25,tp:c:12.5,tpv:c:15,tpr:c:10,kb:d:4,dip2:w:0,bd:w:0,pms:w:0,rb:b:30,rtb:b:20,rsm:b:30,rlm:m:30,rhi:d:12,rdd:d:12,tr:w:0,tlp:w:0,chu:w:0,tva:w:0,tv:c:35,tvn:c:35,tvu:c:15,rh:d:14,thp:c:30,rup:c:15,fp:c:15,oh:d:5,opd:m:20,oip:c:5,ohb:d:5,rcd:c:15,cez:z:15,cbd:b:20,ch:d:8,cpb:z:12.5,cpo:c:15,mbc:m:15,ci:d:7,ccn:d:7,cm:d:8,cmc:c:12.5,cmx:d:8,cmp:d:8,sq:b:40,hs:m:40,smq:b:40,pc:m:60,fsq:b:30,gsq:d:16,sdt:b:40,rdlh:d:14,smr:b:40,gm:b:20,hpe:w:0,sdc:b:60,hex:b:60,lvd:m:50,fb:d:8,fm:d:10,fmb:b:20,fss:b:20,stp:d:8,le:m:25,les:m:12.5,ssq:w:0,lc:m:25,lca:m:25,lcl:m:20,lcs:m:10,blc:w:0,ghr:w:0,ht:b:40,gb:b:40,sgb:w:0,gk:c:10,md:m:40,mu:d:10,mpr:m:60,msm:b:30,mdk:m:40,ma:m:25,cp:c:25,rj:w:0,ab:w:0,crm:m:25,dcr:w:0,rcr:w:0,dmb:b:20,dmh:d:10,smm:b:20,spm:m:20,arn:d:8,el:d:5,elp:c:5,eli:d:4,els:d:5,pb:c:15,pbr:c:15,pul:d:10,sh:d:16,shb:b:40,shs:b:40,shl:m:40,shc:c:30'.split(',').forEach(x=>{const[a,t,v]=x.split(':');EXB[a]=[t,+v]});
@@ -1172,7 +1191,7 @@ const kcalGoal=()=>Math.round((bmr()*LV[lvl()].f+surplus()+((S.settings.agent&&S
 const protGoal=()=>Math.ceil(bwNow()*2/5)*5;
 
 /* ---------- jours, phases, paliers ---------- */
-const DEF={...OLDLEG,...OLDDAYS,...OLDPPL,...DAYS};
+const DEF={...OLDLEG,...OLDDAYS,...OLDPPL,...OLDV4,...DAYS};
 const isNew=d=>!!DAYS[d];
 const tyOf=d=>(DEF[d]&&DEF[d].ty)||(/^PL/.test(d)?'pull':/^LG/.test(d)?'legs':/^B[AB]$/.test(d)?'legs':'push');
 const dl=d=>DEF[d]?DEF[d].l:d;
@@ -1191,15 +1210,29 @@ function slots(s){const D=DEF[s.day];if(!D)return Object.keys(s.sets||{}).map(id
 if(!isNew(s.day)){const L=D.ex.map(e=>{const id=(s.sw&&s.sw[e.id])||e.id;return{...e,slot:e.id,id,k:e.rir==='1–2'||e.rir==='2'?'H':'C'}}).filter(e=>used(s,e.id));
 Object.keys(s.sets||{}).forEach(id=>{if(!L.some(e=>e.id===id)&&used(s,id))L.push({id,slot:id,k:'C',s:3,r:[8,12],rest:120})});return L}
 return D.ex.map(e=>({...e,slot:e.id,id:(s.sw&&s.sw[e.id])||e.id}))}
-function nextDay(){const l=Object.values(S.sessions).filter(s=>s.date<=today&&has(s)).sort((a,b)=>(a.date+(a.createdAt||0)).localeCompare(b.date+(b.createdAt||0))).pop();let nd;if(!l)nd=ORDER[0];else{const k=LEGMAP[l.day]||l.day;const i=ORDER.indexOf(k);nd=i<0?ORDER[0]:ORDER[(i+1)%ORDER.length]}
-/* séances sautées (foot, autre sport) : le programme passe à la suivante */
-(S.settings.skipSeq||[]).filter(x=>(!l||x.date>=l.date)&&x.date<=today).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{if(x.day===nd)nd=ORDER[(ORDER.indexOf(nd)+1)%ORDER.length]});return nd}
-function planMap(){const m={};Object.values(S.sessions).filter(has).forEach(s=>{m[s.date]={day:s.day,st:s.done?'done':'log',id:s.id}});
-let nd=nextDay();const nx=d=>ORDER[(ORDER.indexOf(d)+1)%ORDER.length];if(m[today]&&(LEGMAP[m[today].day]||m[today].day)===nd)nd=nx(nd);
-const sk=d=>(S.days&&S.days[d]&&(S.days[d].skip||S.days[d].noGym))||(d===today&&!m[today]&&gymOver());
-if(LV[lvl()].alt){const last=Object.keys(m).filter(d=>d<=today).sort().pop();let d=last?addD(last,2):today;if(d<today)d=today;if(m[d])d=addD(d,2);for(let i=0;i<20;i++){while(sk(d))d=addD(d,1);if(!m[d]){m[d]={day:nd,st:'plan'};nd=nx(nd)}d=addD(d,2)}return m}
-const pat=LV[lvl()].days,st=m[today]?addD(today,1):today;for(let i=0;i<35;i++){const x=addD(st,i);if(m[x]||sk(x))continue;if(pat[(parse(x).getDay()+6)%7]){m[x]={day:nd,st:'plan'};nd=nx(nd)}}return m}
-
+function nextDay(){const m=planMap();const e=Object.entries(m).filter(([d,v])=>d>=today&&v.st==='plan').sort()[0];return e?e[1].day:ORDER[0]}
+/* une séance compte quand elle est terminée (bouton « Terminer la séance »). Avant le 22/12/2026, toute séance notée compte. */
+const counts=s=>has(s)&&(s.done||s.date<RULE_FROM);
+function planMap(){const m={};Object.values(S.sessions).filter(has).forEach(s=>{m[s.date]={day:s.day,st:counts(s)?'done':'log',id:s.id}});
+let C=CYC,L=C.length;const nx=i=>(i+1)%L;
+const sk=d=>(S.days&&S.days[d]&&(S.days[d].skip||S.days[d].noGym));
+const last=Object.values(S.sessions).filter(s=>counts(s)&&s.date<=today).sort((a,b)=>(a.date+(a.doneAt||a.createdAt||0)).localeCompare(b.date+(b.doneAt||b.createdAt||0))).pop();
+let i=0;if(last){const j=C.indexOf(LEGMAP[last.day]||last.day);i=j<0?0:nx(j)}
+/* foot ou autre sport noté : compte comme la séance prévue */
+(S.settings.skipSeq||[]).filter(x=>(!last||x.date>last.date)&&x.date<=today).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{if(C[i]==='R')i=nx(i);if(C[i]===x.day)i=nx(i)});
+let d=last?addD(last.date,1):today;if(d<today)d=today;
+/* déjà reposé au moins un jour : on saute le repos prévu */
+if(C[i]==='R'&&last&&(parse(today)-parse(last.date))/864e5>=2){i=nx(i);d=today}
+if(!last&&C[i]==='R')i=nx(i);
+for(let n=0;n<60&&d<=addD(today,40);n++){
+ if(C===CYC_DEC&&d>=LEGS_FROM){const pv=Object.keys(m).filter(k=>k<d).sort().pop(),pd=pv&&m[pv].day;C=CYC_JAN;L=C.length;i=pd==='PU'&&pv===addD(d,-1)?1:0}
+ if(d===today&&m[today]&&m[today].st==='done'){d=addD(d,1);continue}
+ /* aujourd'hui : séance commencée mais pas terminée = c'est la séance du jour */
+ if(d===today&&m[today]&&m[today].st==='log'){if(C[i]==='R')i=nx(i);i=nx(i);d=addD(d,1);continue}
+ if(sk(d)||(d===today&&gymOver())){d=addD(d,1);continue}
+ if(C[i]==='R'){i=nx(i);d=addD(d,1);continue}
+ if(!m[d])m[d]={day:C[i],st:'plan'};i=nx(i);d=addD(d,1)}
+return m}
 /* ---------- effort, repos, charges : tout est calculé ---------- */
 function rirFor(e,i,n,ph){if(ph.k==='Allègement')return 3;const last=i===n-1;
 if(ph.k==='Reprise')return e.k==='H'?2:last?1:2;
@@ -1218,7 +1251,8 @@ if(p&&best<e.r[0])return{t,kg:'',reps:Math.max(1,best+1),why:`La dernière fois 
 if(p&&best>=e.r[1])return{t,kg:2.5,reps:e.r[0],why:'Haut de fourchette atteint : ajoute 2,5 kg (ceinture lestée ou haltère entre les pieds).'};
 return{t,kg:'',reps:p?Math.min(e.r[1],best+1):mid,why:p?'Une rep de plus que la dernière fois.':'Fais le maximum de reps propres en gardant 2 reps en réserve.'}}
 if(p){const top=Math.max(...p.sets.map(kgOf));const at=p.sets.filter(x=>kgOf(x)===top);const minR=Math.min(...at.map(x=>num(x.reps))),maxR=Math.max(...at.map(x=>num(x.reps)));const easy=at.every(x=>x.rir!==''&&num(x.rir)>=3);
-if(at.length>=Math.min(2,p.sets.length)&&minR>=e.r[1]){kg=top+inc(t,top)*(easy?2:1);reps=e.r[0];why=`Dernière fois : ${fmt(top)} kg × ${minR} reps minimum. Haut de fourchette atteint, on monte${easy?' de deux crans (c\'était facile)':''}.`}
+const hit=at.filter(x=>num(x.reps)>=e.r[1]).length;
+if(hit>=Math.min(2,p.sets.length)||(at.length===1&&maxR>=e.r[1]+2)){kg=top+inc(t,top)*(easy?2:1);reps=e.r[0];why=`Dernière fois : ${fmt(top)} kg × ${maxR}. Haut de fourchette atteint, on monte${easy?' de deux crans (c\'était facile)':''}. Bats ce chiffre.`}
 else if(maxR<e.r[0]-1){kg=rnd(t,top*0.9);reps=e.r[0];why=`Dernière fois : ${fmt(top)} kg × ${maxR}, trop lourd pour la fourchette. On baisse un peu pour des reps propres.`}
 else if(easy&&maxR>=mid){kg=top+inc(t,top);reps=e.r[0];why=`Dernière fois : ${fmt(top)} kg × ${maxR} avec 3 reps en réserve ou plus. Trop facile, on monte.`}
 else{kg=top;reps=Math.min(e.r[1],maxR+1);why=`Dernière fois : ${fmt(top)} kg × ${maxR}. Même charge, une rep de plus.`}}
@@ -1310,7 +1344,7 @@ return `<article class="card exc${done?' fin':''}" id="ex-${e.id}"><div class="x
 <div class="in"><div class="row-b" style="align-items:flex-start"><div style="min-width:0"><h2 class="h2">${esc(X.n)}${done?' <span class="okc">'+IC.chk+'</span>':''}</h2><div class="small mute">${esc(X.m)}${e.id!==e.slot?' · remplace '+esc(EXN(e.slot)):''}</div></div>${isNew(cur.day)?`<button class="chip" data-sw="${e.slot}">${IC.swap} Remplacer</button>`:''}</div>
 <div class="meta"><span class="chip num">${arr.length} séries × ${e.r[0]}–${e.r[1]} reps</span><span class="chip num">Repos ${mmss(rs)}</span></div>${prev&&prev.sets&&prev.sets.length?`<p class="last">La dernière fois${dbMode(e.id)==='2'?' (par haltère)':''} : <b class="num">${prev.sets.filter(filled).map(y=>(y.kg===''?'PdC':fmt(kgOf(y)))+'×'+y.reps+(y.rir!==''&&y.rir!=null?' <span class="rirl">RIR '+esc(y.rir)+'</span>':'')).join(' · ')||'—'}</b></p>`:''}
 ${done?'':`<div class="coach"><div><div class="xs mute">${fi>0?'Série '+(fi+1):'Charge du jour'}</div><div class="v num"><span class="org">${base.t==='w'?(cg.kg===''||cg.kg==null?'Poids du corps':'+'+fmt(cg.kg)+' kg'):fmt(cg.kg)+' kg'}</span> × ${cg.reps}${cg.rir!=null&&cg.rir!==''?' <span class="rirb">RIR '+esc(cg.rir)+'</span>':''}</div></div><div class="xs mute r">${base.t==='d'?(dbMode(e.id)==='2'?'par haltère':dbMode(e.id)==='1b'?'1 haltère':'1 haltère'):base.t!=='w'?esc(UNIT[base.t]):''}${base.t==='b'&&cg.kg?'<br>'+esc(plates(+cg.kg)):''}${fi>0&&note?'<br><span class="blue">ajustée</span>':''}</div></div>
-${base.t==='d'?`<div class="dbn small"><b>Haltères</b> ${esc(dbNote(e.id,cg.kg))}</div>`:''}<div class="why small mute">${esc(fi>0&&note?note:base.why)}</div>${fi<=0&&warm(e,base.kg,base.t)?`<div class="warm small">${esc(warm(e,base.kg,base.t))}</div>`:''}`}
+${e.x&&TECH[e.x]?`<div class="tech small"><b>${TECH[e.x][0]}</b> ${esc(TECH[e.x][1])}</div>`:''}${base.t==='d'?`<div class="dbn small"><b>Haltères</b> ${esc(dbNote(e.id,cg.kg))}</div>`:''}<div class="why small mute">${esc(fi>0&&note?note:base.why)}</div>${fi<=0&&warm(e,base.kg,base.t)?`<div class="warm small">${esc(warm(e,base.kg,base.t))}</div>`:''}`}
 ${stalled(e.id,cur.date)&&alts(e.slot).length?`<div class="warm small">Ça stagne sur 3 séances. Essaie <b>${esc(EXN(alts(e.slot)[0]))}</b> pour relancer : bouton Remplacer.</div>`:''}
 <div class="sets num"><div class="sh"><span>#</span><span>Avant</span><span>${dbHead(e.id)}</span><span>Reps</span><span>RIR</span><span></span></div>${arr.map((x,i)=>setRow(e,i,x,prev&&prev.sets[i],tg[i],i===fi)).join('')}<p class="rirx">RIR = reps que tu pouvais encore faire à la fin de la série. 0 = échec, 2 = il en restait 2.</p></div>
 <div class="row-b" style="margin-top:10px"><div class="row"><button class="mini" data-add="${e.id}">+ Série</button>${arr.length>1?`<button class="mini" data-rm="${e.id}">− Série</button>`:''}</div><button class="mini" data-demo="${e.id}">${IC.play} Démo photo</button></div><div class="demo" id="demo-${e.id}" hidden><div class="im mp">${musPhoto(e.id)}</div><a class="small" href="${vid(e.id)}" target="_blank" rel="noopener">Voir une vidéo sur YouTube ›</a></div>
@@ -1405,7 +1439,7 @@ function aiPrompt(){const ph=phase(cur.date);const lines=slots(cur).map(e=>{cons
 return `- ${EXN(e.id)} : objectif ${(cur.sets[e.id]||[]).length} séries de ${e.r[0]} à ${e.r[1]} reps, effort « ${effTxt(e,0,ph)} ». Fait : ${done.length?done.map(x=>`${x.kg===''?'PdC':x.kg+' kg'} × ${x.reps}${x.rir!==''?' (RIR '+x.rir+')':''}`).join(' ; '):'rien'}. Dernière fois : ${prev?prev.sets.map(x=>`${x.kg===''?'PdC':x.kg}×${x.reps}`).join(' ; ')+' le '+prev.date:'jamais fait'}.`}).join('\n');const p=prof();
 return `Tu es le coach de musculation de ${p.name||'cet utilisateur'}. Tu lui parles comme un pote de salle qui s'y connaît vraiment : tutoiement, français parlé simple, phrases courtes, zéro flatterie, honnête. N'utilise jamais de tiret cadratin.
 
-Profil : ${p.age} ans, ${p.h} cm, ${fmt(bwNow())} kg, morphologie ${p.morph==='ecto'?'ectomorphe (fin, a du mal à prendre)':p.morph==='meso'?'mésomorphe':'endomorphe'}, objectif prise de muscle. Il reprend la salle après une pause. Programme sur mesure haut / bas (haut seulement jusqu'au 3 janvier), palier ${lvl()} sur 4 (${LV[lvl()].alt?'1 jour sur 2':LV[lvl()].n+' séances par semaine'}), séances de 60 à 75 min. Nutrition visée : ${kcalGoal()} kcal et ${protGoal()} g de protéines par jour.
+Profil : ${p.age} ans, ${p.h} cm, ${fmt(bwNow())} kg, morphologie ${p.morph==='ecto'?'ectomorphe (fin, a du mal à prendre)':p.morph==='meso'?'mésomorphe':'endomorphe'}, objectif prise de muscle. Il reprend la salle après une pause. Programme « masse dure » en cycle (Push, Pull, Épaules-bras, repos ; jambes ajoutées dès le 4 janvier), techniques d'intensité sur l'isolation, palier ${lvl()} sur 4 (${LV[lvl()].alt?'1 jour sur 2':LV[lvl()].n+' séances par semaine'}), séances de 60 à 75 min. Nutrition visée : ${kcalGoal()} kcal et ${protGoal()} g de protéines par jour.
 Règles : double progression, charges ajustées en direct après chaque série, RIR = reps qu'il aurait encore pu faire. Phase : bloc ${ph.b}, semaine ${ph.m} sur 8, « ${ph.k} » : ${ph.t}
 
 Séance du ${cur.date} : ${dl(cur.day)} (${dt(cur.day)})${cur.dur?', durée '+Math.round(cur.dur/60000)+' min':''}.
@@ -2062,6 +2096,7 @@ return D}
 /* Agent 3 : l'Exécutant applique ce qui est sûr, sans te demander */
 function execute(D){const A=AG();let ch=false;
 /* correction du 12 déc. : le foot du 11 compte comme Legs A, pas de salle le 12, Push B le 13 (début du 2e PPL) */
+if(!A.did.prog5){A.did.prog5=1;A.did.prog4=1;A.did.legs2027=1;S.settings.start='2026-12-06';S.settings.swaps={};if(!S.settings.lvl)S.settings.lvl={n:3,since:today,g:0,r:0,log:[]};S.settings.lvl.n=3;saveSettings();agLog({k:'fix',d:today,t:'Programme « masse dure » : Push, Pull, Épaules-bras, repos en boucle. Jambes en plus à partir du 4 janvier. Une séance ratée ou non terminée passe au lendemain.'})}
 if(!A.did.prog4){A.did.prog4=1;S.settings.start=today;S.settings.swaps={};S.settings.varB=1;saveSettings();agLog({k:'fix',d:today,t:'Nouveau programme sur mesure : Haut A / Haut B en alternance jusqu\'au 3 janvier, puis Haut / Bas sur 4 jours.'})}
 if(!A.did.legs2027&&today>=LEGS_FROM){A.did.legs2027=1;if(!S.settings.lvl)S.settings.lvl={n:1,since:today,g:0,r:0,log:[]};const L=S.settings.lvl;if(L.n<2){L.n=2;L.g=0;L.r=0;L.log=L.log||[];L.log.push({d:today,n:2,why:'Janvier : les jambes reviennent. Haut / Bas sur 4 jours fixes, chaque muscle 2 fois par semaine.'})}S.settings.start=today;saveSettings();agLog({k:'fix',d:today,t:'Les jambes reviennent : programme Haut / Bas sur 4 jours.'})}
 if(!A.did.fix1512&&today<='2026-12-15'){A.did.fix1512=1;const hasS=Object.values(S.sessions).some(q=>q.date==='2026-12-15'&&q.sets&&Object.values(q.sets).some(a=>a.some(y=>y.done)));if(!hasS){const z=dst('2026-12-15');z.noGym=1;saveDay('2026-12-15');agLog({k:'fix',d:'2026-12-15',t:'Séance du 15 déc. décalée au 16, tout le programme suit.'})}}
