@@ -844,6 +844,16 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 .vp i{width:10px;height:10px;border-radius:5px;margin-top:5px}.vp b{font-size:15.5px;font-weight:600}.vp p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}
 .vp span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:9px;background:#2a2c31;color:#d0d1d6}.vp span.r2{background:rgba(255,74,46,.16);color:#ff9a86}
 @media (prefers-reduced-motion:reduce){.xs-v .vzoom{transition:none;transform:none}}
+
+/* v22 : photos du mouvement */
+.xv.isp{height:auto;aspect-ratio:4/3;background:#111215;touch-action:pan-y}.xv.isp .xhint,.xv.isp:after,.exc [data-demo]{display:none}
+.pho{position:absolute;inset:0;overflow:hidden;background:#111215}.pho img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.12) contrast(1.03)}
+.pho .b{animation:phb 2.6s infinite}@keyframes phb{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+.pho .ps{position:absolute;right:12px;bottom:12px;display:block;width:78px;height:28px;border-radius:14px;background:rgba(12,13,16,.72);color:#f2f2f4;font-size:12.5px;font-weight:700}
+.pho .ps i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal}.pho .ps i:first-child{animation:pha 2.6s infinite}.pho .ps i:last-child{animation:phb 2.6s infinite}@keyframes pha{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+.xs-p2{position:relative;width:100%;aspect-ratio:4/3;background:#111215;margin-top:env(safe-area-inset-top)}.xs-p.sens{font-size:16.5px;line-height:1.45;color:#ffcf9f}
+@media (prefers-reduced-motion:reduce){.pho img{width:50%}.pho .b{left:50%;animation:none}.pho .ps{display:none}}
+.sensc{margin:0;padding:13px 18px 0;font-size:14.5px;line-height:1.42;color:#d6d6db}.sensc b{display:block;font-size:12.5px;color:#ff9f45;margin-bottom:2px}
 </style></head>
 <body>
 <main>
@@ -877,7 +887,7 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 
 <section id="plan" hidden>
 <button class="back" data-tab="seance">‹ Séance</button>
-<header class="top"><h1 class="lt">Programme</h1><p class="sub">Masse dure · Push, Pull, Épaules-bras, repos en boucle · jambes en plus dès le 4 janvier · 60 à 75 min</p></header>
+<header class="top"><h1 class="lt">Programme</h1><p class="sub">Militaire · barre, tractions, dips · Push, Pull, Épaules-bras, repos en boucle · jambes dès le 4 janvier</p></header>
 <div class="card" id="plLvl" style="margin-top:16px"></div>
 <div class="card" id="plPh"></div>
 <div class="sec">Tes séances</div><div id="plDays"></div>
@@ -921,7 +931,7 @@ button.card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 <div class="sec">Installer l'appli</div><div class="card" id="moiInst"></div>
 <div class="sec">Sauvegarde</div><div class="card"><div class="row"><button class="mini b" id="exBtn">Exporter un fichier</button><button class="mini" id="exCopy">Copier</button><label class="mini" style="cursor:pointer">Importer un fichier<input type="file" id="imFile" accept="application/json,.json" hidden></label></div><textarea class="fld" id="imTxt" rows="2" placeholder="Ou colle ici une sauvegarde copiée" style="margin-top:10px"></textarea><button class="mini" id="imBtn" style="margin-top:8px">Importer le texte collé</button><p class="xs dim" style="margin:8px 0 0">L'import ajoute ce qui manque et garde la version la plus récente. Il n'efface rien.</p></div>
 <div class="sec">Synchro</div><div class="card"><p id="sync" class="sync small"></p><p class="xs dim" style="margin:6px 0 0">Tes séances sont gardées dans ton compte Claude et sur ce téléphone. Pour l'avoir comme une appli : dans Safari, Partager puis « Sur l'écran d'accueil ».</p></div>
-<p class="xs dim c" style="margin:18px 0 0">Version 21 · anatomie : Z-Anatomy et BodyParts3D (CC BY-SA), corps MakeHuman (CC0), animés et rendus pour l'appli · photos : free-exercise-db (domaine public)</p></section>
+<p class="xs dim c" style="margin:18px 0 0">Version 22 · photos : free-exercise-db (domaine public) · photos : free-exercise-db (domaine public)</p></section>
 </main>
 
 <div id="rest" class="rest" role="timer" aria-live="polite"><div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#3a3a3f" stroke-width="5"/><circle id="rRing" cx="29" cy="29" r="25" fill="none" stroke="#0a84ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.08" transform="rotate(-90 29 29)"/></svg><b class="num" id="rLeft">0:00</b></div><div style="flex:1;min-width:0"><div style="font-weight:600">Repos</div><div class="xs mute" id="rWhy"></div></div><button class="chip" id="rPlus">+30 s</button><button class="chip b" id="rSkip">Passer</button></div>
@@ -994,24 +1004,26 @@ BA:{l:'Bas A',t:'Quadriceps, ischios, mollets',ty:'legs',ex:[{id:'sq',k:'H',s:3,
 BB:{l:'Bas B',t:'Presse, fentes, ischios, mollets',ty:'legs',ex:[{id:'pc',k:'C',s:3,r:[8,12],rest:150},{id:'fb',k:'C',s:2,r:[8,12],rest:120,u:1},{id:'lca',k:'I',s:3,r:[10,15],rest:90},{id:'le',k:'I',s:2,r:[12,15],rest:90},{id:'ma',k:'I',s:3,r:[12,20],rest:60},{id:'elp',k:'I',s:2,r:[12,20],rest:60,u:1},{id:'rj',k:'I',s:2,r:[8,15],rest:60}]}};
 /* x : technique sur la dernière série. drop = dégressive, rp = rest-pause, ss = superset avec l'exercice suivant */
 const DAYS={
-PU:{l:'Push',t:'Pecs, épaules, triceps · lourd',ty:'push',ex:[
-{id:'dc',k:'H',s:4,r:[5,8],rest:180},{id:'dih',k:'C',s:3,r:[8,10],rest:150},{id:'dmh',k:'C',s:3,r:[6,10],rest:150},
-{id:'pdk',k:'I',s:3,r:[10,15],rest:75,x:'drop'},{id:'el',k:'I',s:4,r:[12,20],rest:60,x:'drop'},{id:'et',k:'I',s:3,r:[10,15],rest:60,x:'ss'},{id:'tp',k:'I',s:3,r:[12,15],rest:75,x:'rp'}]},
-PL:{l:'Pull',t:'Dos largeur et épaisseur, arrière d\'épaule, biceps',ty:'pull',ex:[
-{id:'tv',k:'C',s:4,r:[6,10],rest:150},{id:'rtb',k:'H',s:4,r:[6,10],rest:150},{id:'thp',k:'C',s:3,r:[8,12],rest:120},
-{id:'fp',k:'I',s:3,r:[12,15],rest:60,x:'rp'},{id:'cez',k:'C',s:3,r:[8,12],rest:90},{id:'ci',k:'I',s:3,r:[8,12],rest:75,x:'drop'}]},
-BE:{l:'Épaules · bras',t:'Haut des pecs, deltoïdes, bras · spécialisation',ty:'push',ex:[
-{id:'dib',k:'C',s:4,r:[6,10],rest:150},{id:'elp',k:'I',s:4,r:[12,20],rest:60,u:1,x:'drop'},{id:'ec',k:'I',s:3,r:[12,15],rest:60},
-{id:'oh',k:'I',s:3,r:[15,20],rest:60,x:'rp'},{id:'cm',k:'I',s:3,r:[10,12],rest:45,x:'ss'},{id:'bfh',k:'I',s:3,r:[10,12],rest:75,x:'drop'}]},
-JA:{l:'Jambes',t:'Quadriceps, ischios, mollets · lourd',ty:'legs',ex:[
-{id:'sq',k:'H',s:4,r:[5,8],rest:210,nf:1},{id:'sdt',k:'H',s:3,r:[8,10],rest:180,nf:1},{id:'pc',k:'C',s:3,r:[10,12],rest:150},
-{id:'le',k:'I',s:3,r:[12,15],rest:75,x:'drop'},{id:'lca',k:'I',s:3,r:[10,12],rest:75},{id:'md',k:'I',s:4,r:[10,15],rest:60,x:'rp'}]},
-HT:{l:'Haut',t:'Pecs, dos, épaules, bras · volume',ty:'push',ex:[
-{id:'dib',k:'C',s:3,r:[8,10],rest:150},{id:'tv',k:'C',s:3,r:[10,12],rest:120},{id:'dih',k:'C',s:3,r:[10,12],rest:120},{id:'rh',k:'C',s:3,r:[10,12],rest:90,u:1},
-{id:'el',k:'I',s:4,r:[15,20],rest:60,x:'drop'},{id:'ci',k:'I',s:3,r:[10,12],rest:45,x:'ss'},{id:'tp',k:'I',s:3,r:[12,15],rest:75,x:'drop'}]},
-BS:{l:'Bas',t:'Fessiers, ischios, quadriceps, abdos',ty:'legs',ex:[
-{id:'fb',k:'C',s:3,r:[8,12],rest:120,u:1},{id:'ht',k:'C',s:3,r:[8,12],rest:150},{id:'lca',k:'I',s:3,r:[10,15],rest:75,x:'drop'},
-{id:'le',k:'I',s:3,r:[12,15],rest:75},{id:'ma',k:'I',s:4,r:[12,20],rest:60,x:'rp'},{id:'rj',k:'I',s:3,r:[8,15],rest:60}]}};
+PU:{l:'Push',t:'Barre lourde, dips · pecs, épaules, triceps',ty:'push',ex:[
+{id:'dc',k:'H',s:5,r:[5,8],rest:150},{id:'dmb',k:'H',s:4,r:[5,8],rest:150},{id:'dih',k:'C',s:3,r:[8,10],rest:120},{id:'dip',k:'C',s:3,r:[6,12],rest:120},
+{id:'el',k:'I',s:4,r:[12,20],rest:45,x:'drop'},{id:'bfz',k:'I',s:3,r:[8,12],rest:75},{id:'tp',k:'I',s:3,r:[12,15],rest:45,x:'rp'}]},
+PL:{l:'Pull',t:'Tractions, rowing barre · dos, biceps',ty:'pull',ex:[
+{id:'tr',k:'C',s:4,r:[5,10],rest:150},{id:'rb',k:'H',s:4,r:[6,8],rest:150},{id:'tv',k:'C',s:3,r:[8,12],rest:105},{id:'thp',k:'C',s:3,r:[8,12],rest:105},
+{id:'fp',k:'I',s:3,r:[12,15],rest:45,x:'rp'},{id:'cbd',k:'C',s:4,r:[6,10],rest:90},{id:'cm',k:'I',s:3,r:[8,12],rest:60,x:'drop'}]},
+BE:{l:'Épaules · bras',t:'Développé, prise serrée · épaules, triceps, biceps',ty:'push',ex:[
+{id:'dmh',k:'C',s:4,r:[8,10],rest:120},{id:'csg',k:'H',s:4,r:[6,8],rest:150},{id:'el',k:'I',s:5,r:[12,20],rest:45,x:'drop'},{id:'oh',k:'I',s:3,r:[12,20],rest:45,x:'rp'},
+{id:'cez',k:'C',s:4,r:[8,10],rest:75},{id:'ci',k:'I',s:3,r:[8,12],rest:60,x:'drop'},{id:'tp',k:'I',s:3,r:[10,15],rest:60,x:'drop'}]},
+JA:{l:'Jambes',t:'Squat, soulevé de terre roumain, presse · lourd',ty:'legs',ex:[
+{id:'sq',k:'H',s:5,r:[5,8],rest:180,nf:1},{id:'sdt',k:'H',s:4,r:[6,10],rest:150,nf:1},{id:'pc',k:'C',s:4,r:[8,12],rest:120},
+{id:'le',k:'I',s:3,r:[12,15],rest:60,x:'drop'},{id:'lca',k:'I',s:3,r:[10,12],rest:60},{id:'md',k:'I',s:4,r:[10,15],rest:45,x:'rp'}]},
+HT:{l:'Haut',t:'Incliné barre, tractions, militaire · tout le haut',ty:'push',ex:[
+{id:'dib',k:'H',s:4,r:[6,10],rest:150},{id:'tr',k:'C',s:4,r:[5,10],rest:150},{id:'dmb',k:'H',s:3,r:[6,10],rest:120},{id:'rh',k:'C',s:3,r:[8,12],rest:90,u:1},
+{id:'el',k:'I',s:4,r:[15,20],rest:45,x:'drop'},{id:'cbd',k:'C',s:3,r:[8,12],rest:60},{id:'bfz',k:'I',s:3,r:[8,12],rest:60,x:'drop'}]},
+BS:{l:'Bas',t:'Hip thrust, fentes, ischios, mollets, abdos',ty:'legs',ex:[
+{id:'ht',k:'H',s:4,r:[6,10],rest:150},{id:'fb',k:'C',s:3,r:[8,12],rest:105,u:1},{id:'lca',k:'I',s:4,r:[10,12],rest:60,x:'drop'},
+{id:'le',k:'I',s:3,r:[12,15],rest:60},{id:'ma',k:'I',s:4,r:[12,20],rest:45,x:'rp'},{id:'rj',k:'I',s:4,r:[8,15],rest:45}]}};
+/* premier tour après la coupure : une série de moins sur les exercices de 4 séries et plus */
+{const d=new Date();if(d<new Date(2026,11,29))Object.values(DAYS).forEach(D=>D.ex.forEach(e=>{if(e.s>3)e.s--}))}
 const LEGS_FROM='2027-01-04';
 const RULE_FROM='2026-12-22';
 const CYC_DEC=['PU','PL','BE','R'],CYC_JAN=['PU','PL','JA','R','HT','BS','R'];
@@ -1217,10 +1229,7 @@ const dt=d=>DEF[d]?DEF[d].t:'';
 const has=s=>s&&s.sets&&Object.values(s.sets).some(a=>a.some(filled));
 function startDate(){if(S.settings.start)return S.settings.start;const ds=Object.values(S.sessions).filter(has).map(s=>s.date).sort();return ds[0]||today}
 const weekNo=d=>Math.max(1,Math.floor((parse(d)-parse(startDate()))/864e5/7)+1);
-/* semaine de retour après une pause : pas d'échec, pas de technique, charge à -10 % à la 1re séance de chaque exercice */
-const BACK={from:'2026-12-25',to:'2026-12-31'};const isBack=d=>d>=BACK.from&&d<=BACK.to;
 function phase(d){const w=weekNo(d),m=((w-1)%8)+1,b=Math.floor((w-1)/8)+1;
-if(isBack(d))return{w,m,b,k:'Reprise',t:'Semaine de retour : charges un peu plus légères, toujours 1 à 2 reps en réserve, zéro échec. La semaine d\'après, on remet tout.'};
 if(m===1)return{w,m,b,k:'Reprise',t:'Charges sérieuses mais toujours 1 à 2 reps en réserve. Tendons et articulations se remettent en route.'};
 if(m<=7)return{w,m,b,k:'Progression',t:'Dernière série à l\'échec sur les machines et l\'isolation. Jamais à l\'échec sur squat et soulevé de terre.'};
 return{w,m,b,k:'Allègement',t:'Moitié des séries, charges à −15 %, 3 reps en réserve. Tu récupères pour repartir plus fort.'}}
@@ -1278,7 +1287,7 @@ else if(maxR<e.r[0]-1){kg=rnd(t,top*0.9);reps=e.r[0];why=`Dernière fois : ${fmt
 else if(easy&&maxR>=mid){kg=top+inc(t,top);reps=e.r[0];why=`Dernière fois : ${fmt(top)} kg × ${maxR} avec 3 reps en réserve ou plus. Trop facile, on monte.`}
 else{kg=top;reps=Math.min(e.r[1],maxR+1);why=`Dernière fois : ${fmt(top)} kg × ${maxR}. Même charge, une rep de plus.`}}
 else{const k=calib();const e1m=X[1]*1.33*k*(bwNow()/58);kg=rnd(t,e1m/(1+(mid+2)/30));reps=mid;why=`Estimée sur tes autres exercices${k!==1?' (tu es à '+Math.round(k*100)+' % de la référence)':''}. La 1re série sert de test, la suite s'ajuste toute seule.`}
-if(isBack(date)&&p&&p.date<BACK.from){const tp=Math.max(...p.sets.map(kgOf));if(tp>0){kg=rnd(t,tp*0.9);reps=mid;why=`Retour de pause : ${fmt(tp)} kg la dernière fois, on repart à ${fmt(kg)} kg. Garde 1 à 2 reps en réserve.`}}
+if(p){const gap=Math.round((parse(date)-parse(p.date))/864e5),tp=Math.max(...p.sets.map(kgOf));if(gap>=10&&tp>0){kg=rnd(t,tp*0.9);reps=e.r[1];why=`${gap} jours sans cet exercice : ${fmt(kg)} kg pour relancer (${fmt(tp)} kg avant). Si tu fais ${e.r[1]} reps, monte dès la série suivante.`}}
 if(ph.k==='Allègement'){kg=rnd(t,kg*0.85);why='Semaine d\'allègement : −15 %. '+why}
 return{t,kg,reps,why}}
 /* ajustement en direct après chaque série */
@@ -1461,7 +1470,7 @@ function aiPrompt(){const ph=phase(cur.date);const lines=slots(cur).map(e=>{cons
 return `- ${EXN(e.id)} : objectif ${(cur.sets[e.id]||[]).length} séries de ${e.r[0]} à ${e.r[1]} reps, effort « ${effTxt(e,0,ph)} ». Fait : ${done.length?done.map(x=>`${x.kg===''?'PdC':x.kg+' kg'} × ${x.reps}${x.rir!==''?' (RIR '+x.rir+')':''}`).join(' ; '):'rien'}. Dernière fois : ${prev?prev.sets.map(x=>`${x.kg===''?'PdC':x.kg}×${x.reps}`).join(' ; ')+' le '+prev.date:'jamais fait'}.`}).join('\n');const p=prof();
 return `Tu es le coach de musculation de ${p.name||'cet utilisateur'}. Tu lui parles comme un pote de salle qui s'y connaît vraiment : tutoiement, français parlé simple, phrases courtes, zéro flatterie, honnête. N'utilise jamais de tiret cadratin.
 
-Profil : ${p.age} ans, ${p.h} cm, ${fmt(bwNow())} kg, morphologie ${p.morph==='ecto'?'ectomorphe (fin, a du mal à prendre)':p.morph==='meso'?'mésomorphe':'endomorphe'}, objectif prise de muscle. Il reprend la salle après une pause. Programme « masse dure » en cycle (Push, Pull, Épaules-bras, repos ; jambes ajoutées dès le 4 janvier), techniques d'intensité sur l'isolation, palier ${lvl()} sur 4 (${LV[lvl()].alt?'1 jour sur 2':LV[lvl()].n+' séances par semaine'}), séances de 60 à 75 min. Nutrition visée : ${kcalGoal()} kcal et ${protGoal()} g de protéines par jour.
+Profil : ${p.age} ans, ${p.h} cm, ${fmt(bwNow())} kg, morphologie ${p.morph==='ecto'?'ectomorphe (fin, a du mal à prendre)':p.morph==='meso'?'mésomorphe':'endomorphe'}, objectif prise de muscle. Il reprend la salle après une pause. Programme militaire (barre, tractions, dips) en cycle (Push, Pull, Épaules-bras, repos ; jambes ajoutées dès le 4 janvier), techniques d'intensité sur l'isolation, palier ${lvl()} sur 4 (${LV[lvl()].alt?'1 jour sur 2':LV[lvl()].n+' séances par semaine'}), séances de 60 à 75 min. Nutrition visée : ${kcalGoal()} kcal et ${protGoal()} g de protéines par jour.
 Règles : double progression, charges ajustées en direct après chaque série, RIR = reps qu'il aurait encore pu faire. Phase : bloc ${ph.b}, semaine ${ph.m} sur 8, « ${ph.k} » : ${ph.t}
 
 Séance du ${cur.date} : ${dl(cur.day)} (${dt(cur.day)})${cur.dur?', durée '+Math.round(cur.dur/60000)+' min':''}.
@@ -2119,6 +2128,7 @@ return D}
 function execute(D){const A=AG();let ch=false;
 /* correction du 12 déc. : le foot du 11 compte comme Legs A, pas de salle le 12, Push B le 13 (début du 2e PPL) */
 if(!A.did.prog5){A.did.prog5=1;A.did.prog4=1;A.did.legs2027=1;S.settings.start='2026-12-06';S.settings.swaps={};if(!S.settings.lvl)S.settings.lvl={n:3,since:today,g:0,r:0,log:[]};S.settings.lvl.n=3;saveSettings();agLog({k:'fix',d:today,t:'Programme « masse dure » : Push, Pull, Épaules-bras, repos en boucle. Jambes en plus à partir du 4 janvier. Une séance ratée ou non terminée passe au lendemain.'})}
+if(!A.did.prog6){A.did.prog6=1;A.did.pause2512=1;S.settings.swaps={};saveSettings();agLog({k:'fix',d:today,t:'Programme militaire : barre, tractions, dips. Push, Pull, Épaules-bras, repos en boucle. Jambes le 4 janvier.'})}
 if(!A.did.pause2512){A.did.pause2512=1;if(today<'2026-12-25'){['2026-12-22','2026-12-23','2026-12-24'].filter(d=>d>=today&&!Object.values(S.sessions).some(q=>q.date===d&&has(q))).forEach(d=>{dst(d).noGym=1;saveDay(d)});agLog({k:'fix',d:today,t:'Pause jusqu\'à jeudi. Reprise vendredi 25 avec Push, tout le programme suit.'})}}
 if(!A.did.prog4){A.did.prog4=1;S.settings.start=today;S.settings.swaps={};S.settings.varB=1;saveSettings();agLog({k:'fix',d:today,t:'Nouveau programme sur mesure : Haut A / Haut B en alternance jusqu\'au 3 janvier, puis Haut / Bas sur 4 jours.'})}
 if(!A.did.legs2027&&today>=LEGS_FROM){A.did.legs2027=1;if(!S.settings.lvl)S.settings.lvl={n:1,since:today,g:0,r:0,log:[]};const L=S.settings.lvl;if(L.n<2){L.n=2;L.g=0;L.r=0;L.log=L.log||[];L.log.push({d:today,n:2,why:'Janvier : les jambes reviennent. Haut / Bas sur 4 jours fixes, chaque muscle 2 fois par semaine.'})}S.settings.start=today;saveSettings();agLog({k:'fix',d:today,t:'Les jambes reviennent : programme Haut / Bas sur 4 jours.'})}
@@ -2246,49 +2256,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeXray()});
 {const _on=exNavOn;exNavOn=function(){_on();xvRefresh()}}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-demo]');if(d){const el=document.getElementById('demo-'+d.dataset.demo);if(el)el.hidden=!el.hidden}});
 
-const VID={"dc":{"h":"057e25f","p":[["Pectoral, faisceau milieu",1],["Pectoral, faisceau haut",0],["Deltoïde avant",0],["Triceps",0]]},"dih":{"h":"35d80c3","p":[["Pectoral, faisceau haut",1],["Pectoral, faisceau milieu",0],["Deltoïde avant",0],["Triceps",0]]},"dib":{"h":"b90c4fc","p":[["Pectoral, faisceau haut",1],["Pectoral, faisceau milieu",0],["Deltoïde avant",0],["Triceps",0]]},"dmh":{"h":"85d255b","p":[["Deltoïde avant",1],["Deltoïde latéral",1],["Triceps",0],["Trapèze haut",0],["Pectoral, faisceau haut",0]]},"pdk":{"h":"5d99deb","p":[["Pectoral, faisceau milieu",1],["Pectoral, faisceau haut",0],["Deltoïde avant",0]]},"el":{"h":"7aa76d2","p":[["Deltoïde latéral",1],["Deltoïde avant",0],["Trapèze haut",0]]},"et":{"h":"d6d480b","p":[["Triceps",1]]},"tp":{"h":"dd4b08b","p":[["Triceps",1]]},"tv":{"h":"30e9320","p":[["Grand dorsal",1],["Trapèze moyen",0],["Trapèze bas",0],["Biceps",0],["Deltoïde arrière",0]]},"rtb":{"h":"43c0d21","p":[["Grand dorsal",1],["Trapèze moyen",1],["Trapèze bas",0],["Deltoïde arrière",0],["Biceps",0]]},"thp":{"h":"7e021c1","p":[["Grand dorsal",1],["Trapèze moyen",1],["Deltoïde arrière",0],["Biceps",0]]},"fp":{"h":"1cb59c5","p":[["Deltoïde arrière",1],["Trapèze moyen",1],["Infra-épineux",0],["Trapèze bas",0],["Deltoïde latéral",0]]},"cez":{"h":"8779228","p":[["Biceps",1],["Brachial",0]]},"ci":{"h":"e456dcc","p":[["Biceps",1],["Brachial",0]]},"cm":{"h":"5331153","p":[["Brachial",1],["Biceps",0]]},"oh":{"h":"2a01e88","p":[["Deltoïde arrière",1],["Trapèze moyen",0],["Infra-épineux",0],["Trapèze bas",0]]},"elp":{"h":"99b75cb","p":[["Deltoïde latéral",1],["Deltoïde avant",0],["Trapèze haut",0]]},"ec":{"h":"cd4c8e9","p":[["Pectoral, faisceau haut",1],["Pectoral, faisceau milieu",0],["Deltoïde avant",0]]},"bfh":{"h":"0abf568","p":[["Triceps",1]]},"sq":{"h":"54ccf1c","p":[["Quadriceps",1],["Grand fessier",1],["Adducteurs",0],["Ischio-jambiers",0]]},"sdt":{"h":"2ed1541","p":[["Ischio-jambiers",1],["Grand fessier",1],["Adducteurs",0]]},"le":{"h":"541fa09","p":[["Quadriceps",1]]},"lca":{"h":"ad8b7e4","p":[["Ischio-jambiers",1],["Gastrocnémien",0]]},"pc":{"h":"47703fe","p":[["Quadriceps",1],["Grand fessier",1],["Adducteurs",0],["Ischio-jambiers",0]]},"md":{"h":"22ace92","p":[["Gastrocnémien",1],["Soléaire",0]]},"ma":{"h":"300db18","p":[["Soléaire",1],["Gastrocnémien",0]]},"fb":{"h":"47a57c2","p":[["Quadriceps",1],["Grand fessier",1],["Adducteurs",0]]},"ht":{"h":"7bcc238","p":[["Grand fessier",1],["Ischio-jambiers",0],["Quadriceps",0]]},"rj":{"h":"ced5d63","p":[["Grand droit de l'abdomen",1],["Obliques",0]]},"rh":{"h":"acbaeb2","p":[["Grand dorsal",1],["Trapèze moyen",0],["Deltoïde arrière",0],["Biceps",0]]}};
-/* ---------- v21 : vidéos anatomiques réalistes (rendu physique hors ligne) ---------- */
-const VCACHE='masse-vid';let VU={},VLIVE=null;
-const vHas=id=>!!VID[id];const vSrc=(id,s)=>`vid/${id}${s}?h=${VID[id].h}`;
-/* le fichier est lu en entier puis joué depuis la mémoire : marche hors ligne, sans requêtes partielles sur iPhone */
-function vLoad(id){if(VU[id])return VU[id];const u=vSrc(id,'.mp4');const p=(async()=>{let r=null,c=null;try{c=await caches.open(VCACHE);r=await c.match(u)}catch(e){}
- if(!r){r=await fetch(u);if(!r.ok)throw new Error('vidéo '+r.status);try{c&&await c.put(u,r.clone())}catch(e){}}
- return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'video/mp4'}))})();VU[id]=p;p.catch(()=>{delete VU[id]});return p}
-const vCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function vMake(id){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.poster=vSrc(id,'.jpg');v.className='vv';v.setAttribute('aria-label','Démonstration : '+((EX[id]||{}).n||id));return v}
-function vPlay(v,id){return vLoad(id).then(u=>{if(!v.isConnected)return;if(v.src!==u)v.src=u;if(!vCalm()){const p=v.play();p&&p.catch(()=>{})}})}
-function vStop(){if(VLIVE){VLIVE.pause();VLIVE=null}}
-{const _at=xvAttach;xvAttach=function(card){if(!card)return;const box=card.querySelector('.xv');if(!box)return;const id=box.dataset.xid;
- if(!vHas(id)){vStop();return _at(card)}
- let v=box.querySelector('video');if(VLIVE&&VLIVE!==v)vStop();
- if(!v){box.classList.add('isv');v=vMake(id);box.prepend(v);const lb=box.querySelector('.xlab');if(lb){const p=VID[id].p.filter(x=>x[1]);lb.innerHTML=`<i style="background:#ff4a2e"></i>${p.map(x=>esc(x[0])).slice(0,2).join(' · ')}`}
-  const s=document.createElement('button');s.className='vslow';s.dataset.vslow='1';s.setAttribute('aria-pressed','false');s.textContent='Ralenti';box.appendChild(s)}
- VLIVE=v;XV.card=card;XV.id=id;box.classList.toggle('ld',!v.src);vPlay(v,id).then(()=>box.classList.remove('ld')).catch(()=>box.classList.remove('ld'));
- const n=card.nextElementSibling&&card.nextElementSibling.querySelector('.xv');if(n&&vHas(n.dataset.xid))setTimeout(()=>vLoad(n.dataset.xid).catch(()=>{}),900)}}
-{const _po=xvPoster;xvPoster=function(id){return vHas(id)?vSrc(id,'.jpg'):_po(id)}}
-const xThumb=id=>vHas(id)?`vid/t/${id}.jpg?h=${VID[id].h}`:`img/x/${id}.jpg`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-vslow]');if(b){e.stopPropagation();const v=b.parentNode.querySelector('video');if(!v)return;const on=v.playbackRate===1;v.playbackRate=on?.4:1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);return}
- const v=e.target.closest('.xv.isv video,.xs-v video');if(v){v.paused?v.play().catch(()=>{}):v.pause()}
- const z=e.target.closest('[data-vz]');if(z){const w=z.closest('.xs-v');w.classList.toggle('zoom',z.dataset.vz==='1');w.querySelectorAll('[data-vz]').forEach(q=>{q.classList.toggle('on',q===z);q.setAttribute('aria-selected',q===z)})}},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){VLIVE&&VLIVE.pause()}else if(VLIVE&&VLIVE.isConnected&&!vCalm())VLIVE.play().catch(()=>{})});
-document.addEventListener('click',e=>{if(e.target.closest('nav.tabbar [data-t]'))setTimeout(()=>{if(TAB!=='seance')vStop();else xvRefresh()},60)});
-/* fiche : mouvement + gros plan sur les fibres */
-{const _ox=openXray;openXray=function(id){if(!vHas(id))return _ox(id);const X=EX[id]||{n:id};let el=$('#xs');if(!el){el=document.createElement('div');el.id='xs';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
- vStop();const wk=weekMus(),M=MUS[id]||{};const vol=Object.keys(M).sort((a,b)=>M[b]-M[a]).slice(0,4).map(m=>{const v=wk[m]||0;return `<div class="vrow"><span>${esc(labName(id,m))}</span><div class="vb"><i style="width:${Math.min(100,v/16*100)}%"></i></div><b class="num">${fmt(v,1)}</b></div>`}).join('');
- el.innerHTML=`<div class="xs-v isv" id="xsV"><div class="vzoom" style="background-image:url(${vSrc(id,'_zoom.jpg')})"></div><button class="xs-x" data-xsclose aria-label="Fermer">✕</button><button class="vslow" data-vslow="1" aria-pressed="false">Ralenti</button><div class="vseg" role="tablist"><button class="on" data-vz="0" role="tab" aria-selected="true">Mouvement</button><button data-vz="1" role="tab" aria-selected="false">Fibres</button></div></div>
- <div class="xs-b"><div class="eb">${esc(X.m||'')}</div><h2 class="xs-t">${esc(X.n)}</h2><div class="eb" style="margin:18px 0 6px">Ce qui travaille</div><div class="xs-parts vparts">${VID[id].p.map(p=>`<div class="vp"><i style="background:${p[1]?'#ff4a2e':'#ff9a5c'}"></i><div><b>${esc(p[0])}</b><p>${esc(musFn(p[0]))}</p></div><span class="r${p[1]?2:1}">${p[1]?'Principal':'Aide'}</span></div>`).join('')}</div>
- ${X.f?`<div class="eb" style="margin:20px 0 8px">Comment le faire</div><ol class="xs-steps">${X.f.split(/(?<=[.!?])\s+/).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}${X.s?`<div class="eb" style="margin:18px 0 8px">Ce que tu dois sentir</div><p class="xs-p">${esc(X.s)}</p>`:''}${X.e?`<div class="eb" style="margin:18px 0 8px">Les erreurs</div><p class="xs-p">${esc(X.e)}</p>`:''}
- ${vol?`<div class="eb" style="margin:20px 0 8px">Séries cette semaine · cible 10 à 16</div><div class="xs-vol">${vol}</div>`:''}
- <details class="xs-demo"><summary>Voir la démo en photo</summary><div class="im mp">${musPhoto(id)}</div></details>
- <p class="xs-c">Anatomie : Z-Anatomy et BodyParts3D (CC BY-SA). Corps : MakeHuman (CC0). Modifiés, animés et rendus pour cette appli. Images sous CC BY-SA 4.0.</p></div>`;
- const v=vMake(id);$('#xsV').prepend(v);el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));document.documentElement.classList.add('xs-open');VLIVE=v;vPlay(v,id).catch(()=>{})}}
-{const _cx=closeXray;closeXray=function(){vStop();_cx()}}
-/* mise en réserve des vidéos du programme pour la salle sans réseau */
-function vKeep(){if(!('caches' in window)||!navigator.onLine)return;const L=[...new Set([...CYC,...CYC_JAN].filter(d=>DAYS[d]).flatMap(d=>DAYS[d].ex.map(e=>e.id)))].filter(vHas);
- (async()=>{const c=await caches.open(VCACHE);const ok=new Set();for(const id of Object.keys(VID))['.mp4','.jpg','_zoom.jpg'].forEach(s=>ok.add(new URL(vSrc(id,s),location.href).href));
-  for(const k of await c.keys())if(!ok.has(k.url))await c.delete(k);
-  for(const id of L)for(const s of['.jpg','.mp4','_zoom.jpg']){const u=vSrc(id,s);if(!await c.match(u)){try{const r=await fetch(u);if(r.ok)await c.put(u,r)}catch(e){return}}}})().catch(()=>{})}
-setTimeout(vKeep,6000);
+/* ---------- v22 : vrais mouvements en photo (départ / arrivée), plus de 3D ---------- */
+const phoHTML=(id,z)=>`<div class="pho${z?' z':''}" role="img" aria-label="Mouvement : ${esc((EX[id]||{}).n||id)}"><img src="${im(id,0)}" alt="" decoding="async"><img class="b" src="${im(id,1)}" alt="" decoding="async"><span class="ps"><i>Départ</i><i>Arrivée</i></span></div>`;
+const phMain=id=>{const M=MUS[id]||{};return Object.keys(M).sort((a,b)=>M[b]-M[a]).map(m=>[labName(id,m),M[m]===2])};
+xvPoster=function(id){return im(id,0)};
+const xThumb=id=>im(id,0);
+xvAttach=function(card){if(!card)return;const box=card.querySelector('.xv');if(!box)return;XV.card=card;XV.id=box.dataset.xid};
+xvRefresh=function(){document.querySelectorAll('#exList .xv').forEach(box=>{const id=box.dataset.xid;if(box.dataset.pid===id&&box.querySelector('.pho'))return;box.dataset.pid=id;box.classList.add('isp');box.style.backgroundImage='none';box.querySelectorAll('.pho').forEach(x=>x.remove());box.insertAdjacentHTML('afterbegin',phoHTML(id));{const c=box.closest('.exc');c&&c.querySelectorAll('.sensc').forEach(x=>x.remove());const s=(EX[id]||{}).s;if(c&&s)(c.querySelector('.coach')||box).insertAdjacentHTML('afterend',`<p class="sensc"><b>À sentir</b>${esc(s)}</p>`)}
+ const lb=box.querySelector('.xlab');if(lb)lb.innerHTML=phMain(id).filter(x=>x[1]).slice(0,3).map(x=>esc(x[0])).join(' · ')})};
+new MutationObserver(()=>{if(document.querySelector('#exList .xv:not([data-pid])'))xvRefresh()}).observe(document.body,{childList:true,subtree:true});
+openXray=function(id){const X=EX[id]||{n:id};let el=$('#xs');if(!el){el=document.createElement('div');el.id='xs';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+ const wk=weekMus(),M=MUS[id]||{};const vol=Object.keys(M).sort((a,b)=>M[b]-M[a]).slice(0,4).map(m=>{const v=wk[m]||0;return `<div class="vrow"><span>${esc(labName(id,m))}</span><div class="vb"><i style="width:${Math.min(100,v/16*100)}%"></i></div><b class="num">${fmt(v,1)}</b></div>`}).join('');
+ const sec=(t,x)=>x?`<div class="eb" style="margin:20px 0 8px">${t}</div>${x}`:'';
+ el.innerHTML=`<div class="xs-p2">${phoHTML(id,1)}<button class="xs-x" data-xsclose aria-label="Fermer">✕</button></div>
+ <div class="xs-b"><div class="eb">${esc(X.m||'')}</div><h2 class="xs-t">${esc(X.n)}</h2>
+ ${sec('Ce que tu dois sentir',X.s?`<p class="xs-p sens">${esc(X.s)}</p>`:'')}
+ ${sec('Comment le faire',X.f?`<ol class="xs-steps">${X.f.split(/(?<=[.!?])\s+/).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:'')}
+ ${sec('Les erreurs',X.e?`<p class="xs-p">${esc(X.e)}</p>`:'')}
+ ${sec('Muscles',`<div class="ch">${phMain(id).map(p=>`<span class="chip${p[1]?' a':''}">${esc(p[0])}</span>`).join('')}</div>`)}
+ ${sec('Séries cette semaine · cible 10 à 16',vol?`<div class="xs-vol">${vol}</div>`:'')}
+ <p class="xs-c">Photos : free-exercise-db (domaine public).</p></div>`;
+ el.scrollTop=0;el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));document.documentElement.classList.add('xs-open')};
+/* libère la place prise par les anciennes vidéos */
+try{caches.delete('masse-vid')}catch(e){}
 
 /* ---------- v17 : écran Aujourd'hui centré salle ---------- */
 const FAMN={chest:'Pecs',sh_f:'Épaules avant',sh_s:'Épaules côté',sh_r:'Épaules arrière',triceps:'Triceps',biceps:'Biceps',forearms:'Avant-bras',lats:'Dos (largeur)','middle back':'Dos (épaisseur)','lower back':'Lombaires',traps:'Trapèzes',quadriceps:'Quadriceps',hamstrings:'Ischios',glutes:'Fessiers',calves:'Mollets',abdominals:'Abdos',obliques:'Obliques',adductors:'Adducteurs'};
